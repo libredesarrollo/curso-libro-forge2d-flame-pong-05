@@ -38,15 +38,18 @@ class Wall extends BodyComponent with ContactCallbacks {
 
   @override
   Body createBody() {
-    final shape = EdgeShape()..set(start, end);
-    final fixtureDef = FixtureDef(shape, friction: 0.3);
+    final shape = Segment(point1: start, point2: end);
+    final shapeDef = ShapeDef(
+      material: SurfaceMaterial(friction: 0.3),
+      enableContactEvents: true,
+    );
     final bodyDef = BodyDef(
       userData: this, // To be able to determine object in collision
       position: Vector2.zero(),
     );
     paint.strokeWidth = strokeWidth;
 
-    return world.createBody(bodyDef)..createFixture(fixtureDef);
+    return world.createBody(bodyDef)..createShape(shape, shapeDef);
   }
 
   @override
@@ -70,9 +73,11 @@ class Wall extends BodyComponent with ContactCallbacks {
     if (_tiltRightControl != _tiltRightBar) {
       _tiltRightBar = _tiltRightControl;
       if (tiltInvert) {
-        body.setTransform(body.position, _tiltRightBar.toDouble() * 0.008 * -1);
+        body.setTransform(
+            body.position, Rot.fromAngle(_tiltRightBar.toDouble() * 0.008 * -1));
       } else {
-        body.setTransform(body.position, _tiltRightBar.toDouble() * 0.008);
+        body.setTransform(
+            body.position, Rot.fromAngle(_tiltRightBar.toDouble() * 0.008));
       }
     }
     super.update(dt);

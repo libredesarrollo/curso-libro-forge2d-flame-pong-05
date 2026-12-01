@@ -1,6 +1,4 @@
-import 'package:flame_forge2d/body_component.dart';
 import 'package:flame_forge2d/flame_forge2d.dart';
-import 'package:forge2d/src/dynamics/body.dart';
 
 class BallBody extends BodyComponent with ContactCallbacks {
   BallBody() : super() {
@@ -11,16 +9,19 @@ class BallBody extends BodyComponent with ContactCallbacks {
   Body createBody() {
     final velocity = Vector2.random() - Vector2.random() * 500;
 
-    final shape = CircleShape()..radius = 2;
+    final shape = Circle(radius: 2);
     final bodyDef = BodyDef(
         linearVelocity: velocity,
         position: Vector2(0, 0),
         type: BodyType.dynamic,
         userData: this);
-    final fixtureDef =
-        FixtureDef(shape, friction: 1, density: 5, restitution: 1);
+    final shapeDef = ShapeDef(
+      density: 5,
+      material: SurfaceMaterial(friction: 1, restitution: 1),
+      enableContactEvents: true,
+    );
 
-    return world.createBody(bodyDef)..createFixture(fixtureDef);
+    return world.createBody(bodyDef)..createShape(shape, shapeDef);
   }
 
   @override

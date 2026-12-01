@@ -1,14 +1,11 @@
 import 'package:flame/components.dart';
 import 'package:flame/extensions.dart';
-import 'package:flame_forge2d/body_component.dart';
 import 'package:flame_forge2d/flame_forge2d.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter/src/services/keyboard_key.g.dart';
-import 'package:flutter/src/services/raw_keyboard.dart';
-import 'package:forge2d/src/dynamics/body.dart';
+import 'package:flutter/services.dart';
 import 'package:pong05/components/ball_body.dart';
 
 class BarBody extends BodyComponent with KeyboardHandler, ContactCallbacks {
+  @override
   Vector2 position;
   final Vector2 size;
 
@@ -38,13 +35,16 @@ class BarBody extends BodyComponent with KeyboardHandler, ContactCallbacks {
 
   @override
   Body createBody() {
-    final shape = PolygonShape()..setAsBoxXY(size.x, size.y);
+    final shape = Polygon.box(size.x, size.y);
     final bodyDef =
         BodyDef(position: position, type: BodyType.kinematic, userData: this);
-    final fixtureDef =
-        FixtureDef(shape, friction: 1, density: 5, restitution: 1);
+    final shapeDef = ShapeDef(
+      density: 5,
+      material: SurfaceMaterial(friction: 1, restitution: 1),
+      enableContactEvents: true,
+    );
 
-    return world.createBody(bodyDef)..createFixture(fixtureDef);
+    return world.createBody(bodyDef)..createShape(shape, shapeDef);
   }
 
   @override
@@ -52,7 +52,7 @@ class BarBody extends BodyComponent with KeyboardHandler, ContactCallbacks {
     body.setTransform(
         Vector2((body.position.x + move * dt * speedBar).clamp(-limit, limit),
             body.position.y),
-        _tiltRightBar.toDouble() * .1 * (tildInvert ? -1 : 1));
+        Rot.fromAngle(_tiltRightBar.toDouble() * .1 * (tildInvert ? -1 : 1)));
 
     // if (tildInvert) {
     //   body.setTransform(
@@ -68,8 +68,8 @@ class BarBody extends BodyComponent with KeyboardHandler, ContactCallbacks {
 
     if (_tiltRightControl != _tiltRightBar) {
       _tiltRightBar = _tiltRightControl;
-      body.setTransform(
-          body.position, _tiltRightBar.toDouble() * .1 * (tildInvert ? -1 : 1));
+      body.setTransform(body.position,
+          Rot.fromAngle(_tiltRightBar.toDouble() * .1 * (tildInvert ? -1 : 1)));
       // if (tildInvert) {
       //   body.setTransform(body.position, _tiltRightBar.toDouble() * .1 * -1);
       // } else {
