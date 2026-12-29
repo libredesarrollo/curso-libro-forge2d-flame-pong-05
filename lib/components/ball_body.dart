@@ -17,6 +17,8 @@ class BallBody extends BodyComponent with ContactCallbacks {
       linearVelocity: _initialVelocity(),
       position: Vector2.zero(),
       type: BodyType.dynamic,
+      // isBullet activa el barrido de colisiones ( CCD ) para reducir el
+      // tunneling cuando la bola alcanza su velocidad máxima.
       isBullet: true,
       userData: this,
     );
@@ -26,6 +28,8 @@ class BallBody extends BodyComponent with ContactCallbacks {
         friction: GameConstants.ballFriction,
         restitution: GameConstants.ballRestitution,
       ),
+      // Al sobrescribir createBody() hay que activarlo manualmente,
+      // si no, beginContact() nunca se dispara.
       enableContactEvents: true,
     );
 
@@ -48,12 +52,16 @@ class BallBody extends BodyComponent with ContactCallbacks {
   }
 
   void _applySpeedBoost() {
+    // En Forge2D 0.15.3 los getters de Body devuelven copias desde FFI:
+    // mutar currentVelocity.x no afecta al cuerpo, siempre hay que reasignar
+    // el vector completo con el setter body.linearVelocity.
     final currentVelocity = body.linearVelocity;
     final currentSpeed = currentVelocity.length;
     if (currentSpeed == 0) {
       return;
     }
 
+    // Incremento acotado: evita el crecimiento exponencial y el tunneling.
     final boostedSpeed = (currentSpeed * GameConstants.ballSpeedBoost).clamp(
       GameConstants.ballMinSpeed,
       GameConstants.ballMaxSpeed,

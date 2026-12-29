@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flame/camera.dart';
 import 'package:flame/events.dart';
 import 'package:flame/extensions.dart';
 import 'package:flame_forge2d/flame_forge2d.dart';
@@ -13,10 +14,17 @@ class PongGame extends Forge2DGame with HasKeyboardHandlerComponents {
       : super(
           gravity: GameConstants.gravity,
           metersToPixels: GameConstants.pixelsPerMeter,
+          // Resolución fija: el campo siempre mide 80 x 60 metros en el mundo
+          // físico, sin importar el tamaño o la orientación del dispositivo.
+          camera: CameraComponent.withFixedResolution(
+            width: GameConstants.viewWidth * GameConstants.pixelsPerMeter,
+            height: GameConstants.viewHeight * GameConstants.pixelsPerMeter,
+          ),
         );
 
   @override
   Future<void> onLoad() async {
+    // Obligatorio en Forge2D / Box2D v3 antes de crear cualquier cuerpo.
     await super.onLoad();
     _addBall();
     _addPaddles();

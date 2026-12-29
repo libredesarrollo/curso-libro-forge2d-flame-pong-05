@@ -17,6 +17,8 @@ List<WallBody> createBoundaries(Forge2DGame game) {
   ];
 }
 
+/// Pared estática del campo: no rota ni se mueve en update() para mantener
+/// rebotes predecibles y no alterar la geometría del cuerpo estático.
 class WallBody extends BodyComponent {
   WallBody({
     required this.start,
