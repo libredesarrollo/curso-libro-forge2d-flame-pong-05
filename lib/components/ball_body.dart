@@ -1,33 +1,63 @@
+import 'dart:math' as math;
+
 import 'package:flame_forge2d/flame_forge2d.dart';
+import 'package:pong05/utils/game_constants.dart';
 
 class BallBody extends BodyComponent with ContactCallbacks {
-  BallBody() : super() {
+  BallBody() {
     renderBody = true;
   }
 
+  final math.Random _random = math.Random();
+
   @override
   Body createBody() {
-    final velocity = Vector2.random() - Vector2.random() * 500;
-
-    final shape = Circle(radius: 2);
+    final shape = Circle(radius: GameConstants.ballRadius);
     final bodyDef = BodyDef(
-        linearVelocity: velocity,
-        position: Vector2(0, 0),
-        type: BodyType.dynamic,
-        userData: this);
+      linearVelocity: _initialVelocity(),
+      position: Vector2.zero(),
+      type: BodyType.dynamic,
+      isBullet: true,
+      userData: this,
+    );
     final shapeDef = ShapeDef(
-      density: 5,
-      material: SurfaceMaterial(friction: 1, restitution: 1),
+      density: GameConstants.ballDensity,
+      material: SurfaceMaterial(
+        friction: GameConstants.ballFriction,
+        restitution: GameConstants.ballRestitution,
+      ),
       enableContactEvents: true,
     );
 
     return world.createBody(bodyDef)..createShape(shape, shapeDef);
   }
 
+  Vector2 _initialVelocity() {
+    final directionX = _random.nextBool() ? 1.0 : -1.0;
+    final directionY = _random.nextBool() ? 1.0 : -1.0;
+    return Vector2(
+      directionX * GameConstants.ballInitialSpeed * 0.6,
+      directionY * GameConstants.ballInitialSpeed,
+    );
+  }
+
   @override
   void beginContact(Object other, Contact contact) {
-    body.linearVelocity *= 5;
-
     super.beginContact(other, contact);
+    _applySpeedBoost();
+  }
+
+  void _applySpeedBoost() {
+    final currentVelocity = body.linearVelocity;
+    final currentSpeed = currentVelocity.length;
+    if (currentSpeed == 0) {
+      return;
+    }
+
+    final boostedSpeed = (currentSpeed * GameConstants.ballSpeedBoost).clamp(
+      GameConstants.ballMinSpeed,
+      GameConstants.ballMaxSpeed,
+    );
+    body.linearVelocity = currentVelocity.normalized() * boostedSpeed;
   }
 }
